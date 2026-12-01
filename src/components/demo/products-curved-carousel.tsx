@@ -129,7 +129,17 @@ const products: ProductItem[] = [
 
 const AUTOPLAY_INTERVAL = 4500; // 4.5 seconds per slide
 
-export function ProductsCurvedCarousel({ className }: { className?: string }) {
+export function ProductsCurvedCarousel({ className, locale = "es" }: { className?: string; locale?: "es" | "en" }) {
+  const isEnglish = locale === "en";
+  const englishProducts = [
+    { category: "WEBSITE DEVELOPMENT", subtitle: "Build a stronger online presence.", description: "We create fast, modern websites and landing pages tailored to your brand.", tags: ["Responsive", "On-brand", "Search-ready"], features: ["Responsive layouts", "Contact form integration", "Search engine optimization"] },
+    { category: "BUSINESS SYSTEMS", subtitle: "Bring your data together.", description: "We bring information and processes from spreadsheets and disconnected apps into a centralized system that's easier to use.", tags: ["Centralized data", "Reports", "Analytics"], features: ["Centralized information", "Custom dashboards and reports", "Insights for decision-making"] },
+    { category: "WORKFLOW AUTOMATION", subtitle: "Automate repetitive work.", description: "We connect your tools and automate recurring tasks to save time and reduce errors.", tags: ["Data", "Reports", "Processes"], features: ["Task automation", "System integrations", "Reports and notifications"] },
+    { category: "CUSTOM SOFTWARE", subtitle: "Need something different? Let’s build it.", description: "We build custom platforms and tools to solve specific challenges and adapt as your needs evolve.", tags: ["Custom-built", "Integrations"], features: ["Custom development", "API integrations", "Ongoing improvements and maintenance"] },
+  ];
+  const displayedProducts = isEnglish
+    ? products.map((product, index) => ({ ...product, ...englishProducts[index] }))
+    : products;
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [svgPath, setSvgPath] = useState("");
@@ -145,7 +155,7 @@ export function ProductsCurvedCarousel({ className }: { className?: string }) {
     if (isPaused) return;
 
     const interval = setInterval(() => {
-      setActiveIndex((current) => (current + 1) % products.length);
+      setActiveIndex((current) => (current + 1) % displayedProducts.length);
     }, AUTOPLAY_INTERVAL);
 
     return () => clearInterval(interval);
@@ -156,7 +166,7 @@ export function ProductsCurvedCarousel({ className }: { className?: string }) {
     const updatePath = () => {
       const listEl = listContainerRef.current;
       const firstNode = nodeRefs.current[0];
-      const lastNode = nodeRefs.current[products.length - 1];
+      const lastNode = nodeRefs.current[displayedProducts.length - 1];
 
       if (!listEl || !firstNode || !lastNode) return;
 
@@ -202,7 +212,7 @@ export function ProductsCurvedCarousel({ className }: { className?: string }) {
     setActiveIndex(index);
   };
 
-  const activeProduct = products[activeIndex];
+  const activeProduct = displayedProducts[activeIndex];
 
   return (
     <div
@@ -265,7 +275,7 @@ export function ProductsCurvedCarousel({ className }: { className?: string }) {
               </svg>
             )}
 
-            {products.map((item, index) => {
+            {displayedProducts.map((item, index) => {
               const isActive = activeIndex === index;
               const Icon = item.icon;
 
@@ -357,10 +367,10 @@ export function ProductsCurvedCarousel({ className }: { className?: string }) {
           {/* Bottom Action / Consultation & Subtle Play/Pause Button */}
           <div className="mt-4 border-t border-border/60 pt-3 flex items-center justify-between">
             <a
-              href="#contacto"
+              href={isEnglish ? "#contact" : "#contacto"}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:text-primary transition-colors"
             >
-              <span>Consultanos</span>
+              <span>{isEnglish ? "Get in touch" : "Consultanos"}</span>
               <ArrowRightIcon className="size-3 text-primary" />
             </a>
 
@@ -368,17 +378,17 @@ export function ProductsCurvedCarousel({ className }: { className?: string }) {
             <button
               onClick={() => setIsPaused((prev) => !prev)}
               className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              title={isPaused ? "Reanudar rotación automática" : "Pausar rotación automática"}
+              title={isEnglish ? (isPaused ? "Resume auto-rotation" : "Pause auto-rotation") : (isPaused ? "Reanudar rotación automática" : "Pausar rotación automática")}
             >
               {isPaused ? (
                 <>
                   <PlayIcon className="size-3 text-emerald-500" />
-                  <span>Reanudar</span>
+                  <span>{isEnglish ? "Resume" : "Reanudar"}</span>
                 </>
               ) : (
                 <>
                   <PauseIcon className="size-3 text-amber-500" />
-                  <span>Pausar</span>
+                  <span>{isEnglish ? "Pause" : "Pausar"}</span>
                 </>
               )}
             </button>
@@ -460,7 +470,7 @@ export function ProductsCurvedCarousel({ className }: { className?: string }) {
                   {/* Dynamic Pills / Tags of the product */}
                   <div className="mt-4">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80 block mb-2">
-                      Incluye:
+                      {isEnglish ? "Includes:" : "Incluye:"}
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {activeProduct.tags.map((tag) => (
@@ -497,11 +507,13 @@ export function ProductsCurvedCarousel({ className }: { className?: string }) {
                 {/* Bottom CTA Button pinned at the base */}
                 <div className="relative z-10 mt-4 pt-2">
                   <a
-                    href="#contacto"
+                    href={isEnglish ? "#contact" : "#contacto"}
                     className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md transition-all duration-200 active:scale-95 hover:opacity-95"
                     style={{ backgroundColor: activeProduct.color.primary }}
                   >
-                    <span>Quiero implementar {activeProduct.category.toLowerCase()}</span>
+                    <span>{isEnglish
+                      ? ["Let’s talk about your website", "Let’s talk about a business system", "Let’s discuss workflow automation", "Let’s talk about custom software"][activeIndex]
+                      : `Quiero implementar ${activeProduct.category.toLowerCase()}`}</span>
                     <ArrowRightIcon className="size-4" />
                   </a>
                 </div>

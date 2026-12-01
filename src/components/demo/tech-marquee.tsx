@@ -74,7 +74,12 @@ const technologies: TechItem[] = [
   },
 ];
 
-export function TechMarquee() {
+export function TechMarquee({ locale = "es" }: { locale?: "es" | "en" }) {
+  const englishCategories = [
+    "Relational databases", "SQL database", "Backend architecture", "Enterprise Java",
+    "Modern frontend UI", "Enterprise frontend", "Containers & deployment",
+    "Version control", "NoSQL & documents", "Type safety & reliability",
+  ];
   return (
     <div className="w-full overflow-hidden py-4">
       <Marquee pauseOnHover className="[--duration:28s] py-2">
@@ -96,7 +101,7 @@ export function TechMarquee() {
                 </p>
 
                 <p className="text-[11px] text-muted-foreground">
-                  {tech.category}
+                  {locale === "en" ? englishCategories[technologies.indexOf(tech)] : tech.category}
                 </p>
               </div>
             </div>

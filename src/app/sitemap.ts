@@ -13,5 +13,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
+    {
+      url: `${BASE}/en`,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
   ];
 }

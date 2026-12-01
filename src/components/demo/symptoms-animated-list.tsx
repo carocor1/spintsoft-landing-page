@@ -55,14 +55,25 @@ const symptoms = [
   },
 ];
 
-export function SymptomsAnimatedList({ className }: { className?: string }) {
+export function SymptomsAnimatedList({ className, locale = "es" }: { className?: string; locale?: "es" | "en" }) {
+  const displayedSymptoms = locale === "en"
+    ? symptoms.map((item, index) => ({
+        ...item,
+        ...[
+          { title: "Too many spreadsheets", quote: "“We have a spreadsheet for everything.”", description: "Duplicate, outdated information that is hard to keep track of.", badge: "Outdated versions" },
+          { title: "Orders and sales in chat", quote: "“Where did that quote go?”", description: "Orders, questions, and quotes get buried in message threads.", badge: "Buried messages" },
+          { title: "Repetitive manual tasks", quote: "“We spend hours doing this every day.”", description: "Data entry, checks, and reports take time away from other work.", badge: "Manual busywork" },
+          { title: "Scattered information", quote: "“Where can I find that detail?”", description: "Information is spread across computers, email, chats, and paper.", badge: "Hard to track" },
+        ][index],
+      }))
+    : symptoms;
   const [visibleCount, setVisibleCount] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
 
   useEffect(() => {
     if (!inView) return;
-    if (visibleCount < symptoms.length) {
+    if (visibleCount < displayedSymptoms.length) {
       // First card after 600ms, then 1800ms between each subsequent card
       const delay = visibleCount === 0 ? 300 : 1000;
       const timer = setTimeout(() => {
@@ -91,14 +102,14 @@ export function SymptomsAnimatedList({ className }: { className?: string }) {
           </span>
           <span className="text-xs font-black uppercase tracking-wider text-red-600 dark:text-red-400 flex items-center gap-1.5">
             <div className="size-3.5" />
-            Problemas reales sin un sistema
+            {locale === "en" ? "Common workflow challenges" : "Problemas reales sin un sistema"}
           </span>
         </div>
       </div>
 
       {/* Dynamic Staggered Symptoms */}
       <div className="flex flex-col gap-3">
-        {symptoms.map((item, idx) => {
+        {displayedSymptoms.map((item, idx) => {
           const isVisible = idx < visibleCount;
           return (
             <motion.div

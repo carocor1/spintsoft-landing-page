@@ -15,7 +15,8 @@ const paletteColors = ["#577590", "#f3ca40", "#f2a541", "#f08a4b", "#d78a76"];
 const MINIMUM_FORM_TIME_MS = 3_000;
 const MAX_LENGTHS = { name: 120, email: 254, subject: 160, message: 5_000 };
 
-export function ContactForm() {
+export function ContactForm({ locale = "es" }: { locale?: "es" | "en" }) {
+  const isEnglish = locale === "en";
   const formStartedAt = useRef<number | null>(null);
   const [sent, setSent] = useState(false);
   const [formError, setFormError] = useState("");
@@ -28,8 +29,10 @@ export function ContactForm() {
     message: "",
   });
 
-  const emailSubject = formData.subject || `Consulta de ${formData.name || "Cliente"} para Spintsoft`;
-  const emailBody = `Hola Spintsoft,\n\nMi nombre es: ${formData.name}\nMi email de contacto: ${formData.email}\n\nDetalle de la consulta / proyecto:\n${formData.message}\n\nSaludos!`;
+  const emailSubject = formData.subject || (isEnglish ? `Project inquiry from ${formData.name || "a client"}` : `Consulta de ${formData.name || "Cliente"} para Spintsoft`);
+  const emailBody = isEnglish
+    ? `Hello Spintsoft,\n\nMy name is: ${formData.name}\nMy contact email: ${formData.email}\n\nProject details:\n${formData.message}\n\nBest regards!`
+    : `Hola Spintsoft,\n\nMi nombre es: ${formData.name}\nMi email de contacto: ${formData.email}\n\nDetalle de la consulta / proyecto:\n${formData.message}\n\nSaludos!`;
 
   const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
     siteConfig.email
@@ -65,7 +68,7 @@ export function ContactForm() {
       formStartedAt.current === null ||
       Date.now() - formStartedAt.current < MINIMUM_FORM_TIME_MS
     ) {
-      setFormError("Esperá unos segundos antes de enviar el formulario.");
+      setFormError(isEnglish ? "Please wait a few seconds before submitting the form." : "Esperá unos segundos antes de enviar el formulario.");
       return;
     }
 
@@ -86,7 +89,7 @@ export function ContactForm() {
       !normalizedData.message ||
       normalizedData.message.length > MAX_LENGTHS.message
     ) {
-      setFormError("Revisá los campos: hay datos vacíos o que superan el largo permitido.");
+      setFormError(isEnglish ? "Please check the form. Some fields are empty or too long." : "Revisá los campos: hay datos vacíos o que superan el largo permitido.");
       return;
     }
 
@@ -115,9 +118,9 @@ export function ContactForm() {
         <span className="flex size-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 shadow-xs">
           <CheckIcon className="size-7" />
         </span>
-        <h3 className="mt-4 text-xl font-bold text-foreground">¡Tu mensaje está listo para enviar!</h3>
+        <h3 className="mt-4 text-xl font-bold text-foreground">{isEnglish ? "Your message is ready to send!" : "¡Tu mensaje está listo para enviar!"}</h3>
         <p className="mt-2 max-w-md text-sm text-muted-foreground leading-relaxed">
-          Elegí cómo preferís despacharlo hacia <strong className="text-foreground">{siteConfig.email}</strong>:
+          {isEnglish ? "Choose how you’d like to send your message to " : "Elegí cómo preferís despacharlo hacia "}<strong className="text-foreground">{siteConfig.email}</strong>:
         </p>
 
         <div className="mt-6 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 w-full max-w-md">
@@ -126,7 +129,7 @@ export function ContactForm() {
             onClick={() => window.open(gmailWebUrl, "_blank", "noopener,noreferrer")}
           >
             <SiGmail className="size-4 mr-2" />
-            Abrir en Gmail Web
+            {isEnglish ? "Open in Gmail" : "Abrir en Gmail Web"}
           </Button>
 
           <Button
@@ -134,7 +137,7 @@ export function ContactForm() {
             onClick={() => { window.location.href = mailtoUrl; }}
           >
             <MailIcon className="size-4 mr-2" />
-            Abrir en App de Correo
+            {isEnglish ? "Open email app" : "Abrir en App de Correo"}
           </Button>
 
           <Button
@@ -145,12 +148,12 @@ export function ContactForm() {
             {copiedBody ? (
               <>
                 <CheckCheckIcon className="size-3.5 mr-1.5 text-emerald-600" />
-                ¡Mensaje Copiado!
+                {isEnglish ? "Message copied!" : "¡Mensaje Copiado!"}
               </>
             ) : (
               <>
                 <CopyIcon className="size-3.5 mr-1.5" />
-                Copiar texto del mensaje
+                {isEnglish ? "Copy message text" : "Copiar texto del mensaje"}
               </>
             )}
           </Button>
@@ -164,7 +167,7 @@ export function ContactForm() {
             setFormData({ name: "", email: "", subject: "", message: "" });
           }}
         >
-          Escribir otra consulta
+          {isEnglish ? "Write another message" : "Escribir otra consulta"}
         </Button>
       </div>
     );
@@ -180,7 +183,7 @@ export function ContactForm() {
         aria-hidden="true"
         className="absolute -left-[10000px] top-auto size-px overflow-hidden"
       >
-        <label htmlFor="website">Dejá este campo vacío</label>
+        <label htmlFor="website">{isEnglish ? "Leave this field blank" : "Dejá este campo vacío"}</label>
         <input
           id="website"
           name="website"
@@ -192,10 +195,10 @@ export function ContactForm() {
       <div className="mb-6 flex items-center justify-between border-b border-border/50 pb-4">
         <div>
           <h3 className="text-lg font-bold text-foreground">
-            Contanos qué necesitás
+            {isEnglish ? "Tell us what you need" : "Contanos qué necesitás"}
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            No hace falta que tengas el proyecto definido. Contanos qué problema querés resolver y nosotros te ayudamos a encontrar la solución.
+            {isEnglish ? "You don’t need a fully defined project. Tell us what you’d like to improve and we’ll help you explore a solution." : "No hace falta que tengas el proyecto definido. Contanos qué problema querés resolver y nosotros te ayudamos a encontrar la solución."}
           </p>
         </div>
       </div>
@@ -203,12 +206,12 @@ export function ContactForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
           <Label htmlFor="name" className="text-xs font-semibold text-foreground">
-            Nombre y Apellido / Organización
+            {isEnglish ? "Name / Organization" : "Nombre y Apellido / Organización"}
           </Label>
           <Input
             id="name"
             name="name"
-            placeholder="Ej: Martín Rodríguez"
+            placeholder={isEnglish ? "e.g. Alex Morgan" : "Ej: Martín Rodríguez"}
             required
             maxLength={MAX_LENGTHS.name}
             autoComplete="name"
@@ -222,13 +225,13 @@ export function ContactForm() {
         </div>
         <div className="grid gap-2">
           <Label htmlFor="email" className="text-xs font-semibold text-foreground">
-            Tu Correo Electrónico
+            {isEnglish ? "Your email address" : "Tu Correo Electrónico"}
           </Label>
           <Input
             id="email"
             name="email"
             type="email"
-            placeholder="martin@empresa.com"
+            placeholder={isEnglish ? "alex@company.com" : "martin@empresa.com"}
             required
             maxLength={MAX_LENGTHS.email}
             autoComplete="email"
@@ -244,12 +247,12 @@ export function ContactForm() {
 
       <div className="mt-4 grid gap-2">
         <Label htmlFor="subject" className="text-xs font-semibold text-foreground">
-          ¿Qué necesitás?
+          {isEnglish ? "What are you looking for?" : "¿Qué necesitás?"}
         </Label>
         <Input
           id="subject"
           name="subject"
-          placeholder="Ej: Quiero un sistema para gestionar stock y ventas"
+          placeholder={isEnglish ? "e.g. A system to manage inventory and sales" : "Ej: Quiero un sistema para gestionar stock y ventas"}
           maxLength={MAX_LENGTHS.subject}
           onFocus={() => {
             formStartedAt.current ??= Date.now();
@@ -262,12 +265,12 @@ export function ContactForm() {
 
       <div className="mt-4 grid gap-2">
         <Label htmlFor="message" className="text-xs font-semibold text-foreground">
-          Contanos un poco más
+          {isEnglish ? "Tell us a little more" : "Contanos un poco más"}
         </Label>
         <Textarea
           id="message"
           name="message"
-          placeholder="¿Qué problema tenés actualmente? ¿Cómo lo resolvés hoy?"
+          placeholder={isEnglish ? "What challenge are you facing? How do you handle it today?" : "¿Qué problema tenés actualmente? ¿Cómo lo resolvés hoy?"}
           className="min-h-32 rounded-xl text-sm leading-relaxed"
           required
           maxLength={MAX_LENGTHS.message}
@@ -292,18 +295,18 @@ export function ContactForm() {
           className="w-full sm:flex-1 rounded-full bg-[#577590] hover:bg-[#435b71] text-white shadow-md font-semibold text-sm transition-transform active:scale-[0.98]"
         >
           <SendIcon className="size-4 mr-2" />
-          Enviar consulta
+          {isEnglish ? "Open email draft" : "Enviar consulta"}
         </Button>
       </div>
 
       <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground border-t border-border/40 pt-3">
-        <span>¿Preferís escribirnos directamente? <strong className="text-foreground">{siteConfig.email}</strong></span>
+        <span>{isEnglish ? "Prefer to email us directly? " : "¿Preferís escribirnos directamente? "}<strong className="text-foreground">{siteConfig.email}</strong></span>
         <button
           type="button"
           onClick={handleCopyEmail}
           className="hover:text-foreground underline transition-colors cursor-pointer flex items-center gap-1"
         >
-          {copied ? "¡Copiado!" : "Copiar dirección"}
+          {copied ? (isEnglish ? "Copied!" : "¡Copiado!") : (isEnglish ? "Copy address" : "Copiar dirección")}
         </button>
       </div>
     </form>

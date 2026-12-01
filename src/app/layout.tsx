@@ -26,6 +26,7 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   alternates: {
     canonical: "/",
+    languages: { es: "/", en: "/en" },
   },
   icons: {
     icon: "/resources/spintsoft-favicon.png",

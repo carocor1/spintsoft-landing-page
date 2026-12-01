@@ -59,15 +59,24 @@ const demos = [
   },
 ];
 
-export function DemosCarousel() {
+export function DemosCarousel({ locale = "es" }: { locale?: "es" | "en" }) {
+  const isEnglish = locale === "en";
+  const englishDemos = [
+    { name: "Online store", title: "A complete online shopping experience", description: "A demo storefront with product browsing, search, favorites, and a shopping cart.", imageAlt: "Preview of the Spintsoft online store demo", features: ["Product catalog", "Product search", "Favorites and cart"] },
+    { name: "Real estate", title: "Showcase properties at a glance", description: "A website demo for presenting properties and developments, helping visitors explore options and get in touch.", imageAlt: "Preview of the Spintsoft real estate website demo", features: ["Properties and developments", "Search and discovery", "Direct contact"] },
+    { name: "Gym management", title: "Manage daily gym operations in one place", description: "A system demo for organizing classes and appointments, checking availability, tracking progress, and managing payments.", imageAlt: "Preview of the Spintsoft gym management demo", features: ["Class schedules", "Appointments and availability", "Progress and payments"] },
+  ];
+  const displayedDemos = isEnglish
+    ? demos.map((demo, index) => ({ ...demo, ...englishDemos[index] }))
+    : demos;
   const [activeIndex, setActiveIndex] = useState(0);
-  const currentDemo = demos[activeIndex];
+  const currentDemo = displayedDemos[activeIndex];
   const Icon = currentDemo.icon;
 
   const previous = () =>
-    setActiveIndex((index) => (index === 0 ? demos.length - 1 : index - 1));
+    setActiveIndex((index) => (index === 0 ? displayedDemos.length - 1 : index - 1));
   const next = () =>
-    setActiveIndex((index) => (index === demos.length - 1 ? 0 : index + 1));
+    setActiveIndex((index) => (index === displayedDemos.length - 1 ? 0 : index + 1));
 
   return (
     <BlurFade delay={0.15}>
@@ -75,7 +84,7 @@ export function DemosCarousel() {
         <BorderBeam size={120} duration={9} />
 
         <div className="mb-5 flex flex-wrap items-center justify-center gap-2 sm:mb-7">
-          {demos.map((demo, index) => {
+          {displayedDemos.map((demo, index) => {
             const TabIcon = demo.icon;
             const active = activeIndex === index;
             return (
@@ -112,7 +121,7 @@ export function DemosCarousel() {
                 <span className="flex size-8 items-center justify-center rounded-xl bg-[#577590]/12 text-[#577590]">
                   <Icon className="size-4" />
                 </span>
-                Demo {activeIndex + 1} de {demos.length}
+                {isEnglish ? `Demo ${activeIndex + 1} of ${displayedDemos.length}` : `Demo ${activeIndex + 1} de ${displayedDemos.length}`}
               </div>
 
               <div>
@@ -141,7 +150,7 @@ export function DemosCarousel() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-[#577590] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#435b71]"
               >
-                Explorar demo
+                {isEnglish ? "Explore demo" : "Explorar demo"}
                 <ArrowUpRightIcon className="size-4" />
               </a>
             </div>
@@ -150,7 +159,7 @@ export function DemosCarousel() {
               href={currentDemo.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Abrir demo de ${currentDemo.name} en una nueva pestaña`}
+              aria-label={isEnglish ? `Open ${currentDemo.name} demo in a new tab` : `Abrir demo de ${currentDemo.name} en una nueva pestaña`}
               className="group block min-w-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#577590] focus-visible:ring-offset-4"
             >
               <BrowserMockup
@@ -176,13 +185,13 @@ export function DemosCarousel() {
         </AnimatePresence>
 
         <div className="mt-6 flex items-center justify-between border-t border-border/50 pt-5">
-          <div className="flex items-center gap-1.5" role="group" aria-label="Elegir demo">
-            {demos.map((demo, index) => (
+          <div className="flex items-center gap-1.5" role="group" aria-label={isEnglish ? "Choose a demo" : "Elegir demo"}>
+            {displayedDemos.map((demo, index) => (
               <button
                 key={demo.id}
                 type="button"
                 onClick={() => setActiveIndex(index)}
-                aria-label={`Ir a demo ${index + 1}: ${demo.name}`}
+                aria-label={isEnglish ? `Go to demo ${index + 1}: ${demo.name}` : `Ir a demo ${index + 1}: ${demo.name}`}
                 aria-current={index === activeIndex ? "true" : undefined}
                 className={cn(
                   "h-2 cursor-pointer rounded-full transition-all",
@@ -200,7 +209,7 @@ export function DemosCarousel() {
               size="icon"
               className="size-9 rounded-full border-border/80"
               onClick={previous}
-              aria-label="Demo anterior"
+              aria-label={isEnglish ? "Previous demo" : "Demo anterior"}
             >
               <ChevronLeftIcon className="size-4" />
             </Button>
@@ -210,7 +219,7 @@ export function DemosCarousel() {
               size="icon"
               className="size-9 rounded-full border-border/80"
               onClick={next}
-              aria-label="Siguiente demo"
+              aria-label={isEnglish ? "Next demo" : "Siguiente demo"}
             >
               <ChevronRightIcon className="size-4" />
             </Button>

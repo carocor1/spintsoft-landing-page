@@ -93,7 +93,7 @@ export function SiteHome({ locale }: { locale: "es" | "en" }) {
                 />
               </span>
             </AnimatedGradientText>
-            <TextReveal text={isEnglish ? "." : " en software a medida."} />
+            {!isEnglish && <TextReveal text=" en software a medida." />}
           </h1>
 
           <BlurFade delay={0.25}>
